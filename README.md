@@ -6,8 +6,6 @@ ImmunoGAT is a prior-guided graph attention network that identifies immunogenic 
 
 On a balanced set of 492 peptides, the model reaches a test accuracy of 87.84%, a precision of 96.67%, an AUC of 92.26% and an MCC of 0.7707, trains in 9.8 seconds and occupies 622.8 KB.
 
-This repository contains the code used for all experiments reported in the manuscript.
-
 ---
 
 ## Repository contents
@@ -41,18 +39,12 @@ Missing packages among `transformers`, `lime`, `shap`, `networkx`, `sentencepiec
 pip install torch transformers scikit-learn pandas numpy matplotlib networkx lime shap sentencepiece protobuf
 ```
 
-No API keys are needed. ESM-2, the alternative PLMs and the Qwen2.5 selector all run locally and are downloaded from Hugging Face on first use.
-
----
-
 ## Usage
 
 ```bash
 python immunogat_esm2_pipeline.py        # main experiment, figures and explanations
 python immunogat_plm_comparison.py       # four alternative PLMs
 ```
-
-To check that the code runs end to end without the dataset in place, set the fast flag. This uses 2 runs, 3 epochs and mock embeddings, so it exercises every stage of the pipeline but is **not** suitable for reporting results:
 
 ```bash
 PEP_FAST=1 python immunogat_esm2_pipeline.py
@@ -64,19 +56,17 @@ PLM embeddings are cached as `.npy` files after the first extraction, so later r
 
 ## Method summary
 
-**Feature extraction.** Peptides are embedded with frozen ESM-2 (`esm2_t33_650M_UR50D`) and mean-pooled over residue positions only, with the start and end tokens dropped, giving a 492 x 1280 matrix. The comparison script does the same for ProtT5-XL, ProtBERT, Ankh-base and ProstT5.
+**Feature extraction.** Peptides are embedded with frozen ESM-2 (`esm2_t33_650M_UR50D`) and mean-pooled over residue positions only, with the start and end tokens dropped, giving a 492 x 1280 matrix.
 
 **Feature selection (K = 64).** Each selector is fitted on the training peptides only, after standardisation with training statistics:
 
 - *mRMR* — greedy maximum relevance (mutual information with the label) minus mean absolute correlation with features already chosen.
 - *LASSO* — L1-penalised linear model with the penalty chosen by five-fold cross-validation; features ranked by absolute coefficient.
-- *LLM-guided* — the 300 candidates with the largest class effect size are each described to a locally run `Qwen2.5-1.5B-Instruct` by their class means, Cohen's d, mutual information and redundancy. The score is the expected value over the model's probabilities for the digit tokens 0–9, rather than a sampled answer. The model therefore sees only summary statistics of the training split.
-
+- *LLM-guided* — the 300 candidates with the largest class effect size are each described to a locally run `Qwen2.5-1.5B-Instruct` by their class means, Cohen's d, mutual information and redundancy.
+  
 **ImmunoGAT.** Each selected feature becomes a token of dimension 96. Four prior-guided graph attention layers apply GATv2 scoring plus a learnable multiple of a fixed correlation prior (k = 16 neighbours), followed by a gated residual and a feed-forward block. The readout concatenates attention pooling, mean, max and the layer-1 mean, and an MLP head is combined with a linear shortcut over the raw 64 features. Training uses label smoothing, feature dropout, input noise, R-Drop consistency and an exponential moving average of the weights, which is the copy used for validation, early stopping and testing.
 
 **Evaluation.** Ten independent runs, each with a fresh stratified 70/15/15 split and initialisation; up to 100 epochs with early stopping at patience 7. Reported metrics are accuracy, precision, recall, F1, AUC, PR-AUC, CSI, Cohen's kappa, MCC and log-loss, together with epochs, training time and stored model size, as mean ± SD over the runs.
-
-Hyperparameters were tuned with Optuna on the training and validation peptides only; the selected values are hard-coded in the `HP` dictionary of both scripts.
 
 ---
 
