@@ -95,13 +95,6 @@ Hyperparameters were tuned with Optuna on the training and validation peptides o
 
 All figures are vector PDFs.
 
----
-
-## Notes and limitations
-
-The dataset is small (74 test peptides per run), so a single peptide shifts accuracy by about 1.4 points; metrics should be read together rather than individually. Length is nearly constant across the collection and almost every peptide begins with methionine, which is reflected in the residue attributions: the position-1 methionine receives the largest attribution in both LIME and SHAP but is shared by both classes and is not a marker of immunogenicity. Residue attributions describe the behaviour of this pipeline on this dataset, not a biological mechanism. The baselines were run once with default settings, so the results should be read as a careful case study rather than proof of superiority over well-tuned conventional classifiers.
-
----
 
 ## Citation
 
