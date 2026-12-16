@@ -27,17 +27,6 @@ Each script is self-contained and can be pasted into a single Colab cell or run 
 
 The collection is the balanced benchmark of 492 unique peptides (246 immunogenic, 246 non-immunogenic) compiled by Afif et al., *Network Modeling Analysis in Health Informatics and Bioinformatics* (2026), DOI: [10.1007/s13721-026-00839-8](https://doi.org/10.1007/s13721-026-00839-8).
 
-Once you have the file, place it next to the scripts as `Balanced_Immunogenic_Peptide_dataset.csv`. The scripts expect at least:
-
-| Column | Description |
-|---|---|
-| `peptide` | Amino acid sequence, 20 standard residues |
-| `label` | 1 = immunogenic, 0 = non-immunogenic |
-
-If the file is not found, the scripts look for any `*Immunogenic*.csv` in the working directory and otherwise open a Colab upload box, so the path can also be supplied at run time.
-
----
-
 ## Requirements
 
 - Python 3.9+
