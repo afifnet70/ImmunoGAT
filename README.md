@@ -16,7 +16,6 @@ This repository contains the code used for all experiments reported in the manus
 |---|---|
 | `immunogat_esm2_pipeline.py` | Full pipeline with ESM-2: feature extraction, three feature selectors, ImmunoGAT over 10 runs, all metrics, learning curves, confusion matrices, ROC/PR curves, t-SNE stages, feature-graph visualisation, LIME and SHAP residue attributions. |
 | `immunogat_plm_comparison.py` | The same pipeline repeated with four alternative PLMs (ProtT5-XL, ProtBERT, Ankh-base, ProstT5) and the three selectors, producing the cross-PLM comparison table and figure. ESM-2 is not re-run here. |
-| `Balanced_Immunogenic_Peptide_dataset.csv` | Dataset (see **Data** below). |
 
 Each script is self-contained and can be pasted into a single Colab cell or run directly with `python`.
 
@@ -24,9 +23,18 @@ Each script is self-contained and can be pasted into a single Colab cell or run 
 
 ## Data
 
-The dataset is the balanced benchmark of 492 unique peptides (246 immunogenic, 246 non-immunogenic) compiled by Afif et al., *Network Modeling Analysis in Health Informatics and Bioinformatics* (2026), DOI: [10.1007/s13721-026-00839-8](https://doi.org/10.1007/s13721-026-00839-8).
+**The dataset is not distributed in this repository. It is available from the authors upon reasonable request** — contact the address under **Contact** below.
 
-The CSV must contain at least a `peptide` column (amino acid sequence) and a `label` column (1 = immunogenic, 0 = non-immunogenic). Place it next to the scripts as `Balanced_Immunogenic_Peptide_dataset.csv`. If the file is not found, the scripts look for any `*Immunogenic*.csv` in the working directory and otherwise open a Colab upload box.
+The collection is the balanced benchmark of 492 unique peptides (246 immunogenic, 246 non-immunogenic) compiled by Afif et al., *Network Modeling Analysis in Health Informatics and Bioinformatics* (2026), DOI: [10.1007/s13721-026-00839-8](https://doi.org/10.1007/s13721-026-00839-8).
+
+Once you have the file, place it next to the scripts as `Balanced_Immunogenic_Peptide_dataset.csv`. The scripts expect at least:
+
+| Column | Description |
+|---|---|
+| `peptide` | Amino acid sequence, 20 standard residues |
+| `label` | 1 = immunogenic, 0 = non-immunogenic |
+
+If the file is not found, the scripts look for any `*Immunogenic*.csv` in the working directory and otherwise open a Colab upload box, so the path can also be supplied at run time.
 
 ---
 
@@ -55,7 +63,7 @@ python immunogat_esm2_pipeline.py        # main experiment, figures and explanat
 python immunogat_plm_comparison.py       # four alternative PLMs
 ```
 
-To check that the code runs end to end without waiting for the full experiment, set the fast flag. This uses 2 runs and 3 epochs with mock embeddings and is **not** suitable for reporting results:
+To check that the code runs end to end without the dataset in place, set the fast flag. This uses 2 runs, 3 epochs and mock embeddings, so it exercises every stage of the pipeline but is **not** suitable for reporting results:
 
 ```bash
 PEP_FAST=1 python immunogat_esm2_pipeline.py
